@@ -24,7 +24,8 @@ async function complete(){
  const lead={...answers,language:lang};
  progress();$("chatOptions").innerHTML="";$("chatInput").disabled=true;
  addMessage(lang==="ar"?"جارٍ حفظ طلبك بشكل آمن…":"Saving your brief securely…");
- pendingSubmissionId=pendingSubmissionId||crypto.randomUUID();\n const submissionId=pendingSubmissionId;
+ pendingSubmissionId=pendingSubmissionId||crypto.randomUUID();
+ const submissionId=pendingSubmissionId;
  const payload={submission_id:submissionId,name:lead.name,purpose:lead.purpose,property_type:lead.type,area:lead.area,budget:lead.budget,bedrooms:lead.bedrooms,timeline:lead.timeline,contact:lead.contact==="—"?"":lead.contact,contact_time:lead.contactTime==="—"?"":lead.contactTime,language:lang,website:$("website").value};
  try{
   const response=await fetch(SUBMIT_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify(payload)});
