@@ -9,8 +9,10 @@ A bilingual (Arabic RTL / English LTR), mobile-first real estate concierge demon
 - Premium Harbor-inspired visual direction: red HRE-style mark, black/white corporate palette, editorial typography and Dubai imagery.
 - Responsive landing page and property discovery sample.
 - Guided bilingual concierge conversation: one question at a time.
-- Local-only demo lead dashboard with search, summary counts and CSV export.
-- No API keys, external AI provider, CRM, WhatsApp, email or Harbor integration.
+- Secure enquiry submission to a private Supabase table through a server-side Edge Function.
+- Public visitors can submit briefs but cannot read or list customer records. A protected owner dashboard still requires an authenticated owner account.
+- Only a Supabase publishable key is present in the public client; secret credentials remain in Supabase-managed server environment variables.
+- No external AI provider, CRM, WhatsApp, email or Harbor integration.
 - No build step or paid dependency. Plain HTML, CSS and JavaScript.
 
 ## Run locally
@@ -28,7 +30,7 @@ Open `index.html` in a browser, or publish the repository with GitHub Pages.
 
 ## Demo data and privacy
 
-Lead details entered in the concierge are stored only in the current browser using localStorage. They are not uploaded to GitHub, Harbor Real Estate, JOPAN servers, or any third party. Clearing browser site data removes the local demo records. Do not enter real customer personal information.
+Submitted briefs are stored in the private `public.property_leads` table through the `submit-property-lead` Edge Function. Row Level Security is enabled and direct `anon` / `authenticated` table privileges are revoked. The function validates required fields and uses basic best-effort rate limiting. No owner-facing read access is enabled yet; the dashboard must be protected with Supabase Auth and owner authorization before it can display stored customer records. Do not use real customer information until the owner access flow and privacy requirements are completed.
 
 ## Property information
 
@@ -36,4 +38,4 @@ The three property cards are public-website samples and are not a live inventory
 
 ## Production requirements
 
-Before any real deployment for a brokerage, obtain written authorization and approved brand assets, connect only approved CRM/contact channels, implement a secure server-side data store and access controls, publish a privacy notice, and verify all property data. Do not place secrets or API keys in client-side files or this public repository.
+Before any real deployment for a brokerage, obtain written authorization and approved brand assets, implement authenticated owner access and server-side rate limiting suitable for production, publish a privacy notice, and verify all property data. The current demo is not an official Harbor integration and is not a fully deployed AI agent. Do not place secrets or API keys in client-side files or this public repository.
