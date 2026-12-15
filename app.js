@@ -12,7 +12,7 @@ const SUPABASE_URL="https://msvuubkbexgoylzzwnhj.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_s_kAMxZO7HJkPtEvGFZzdQ_gKbvEBkJ";
 const SUBMIT_URL=SUPABASE_URL+"/functions/v1/submit-property-lead";
 const getLeads=()=>[];
-const getLeads=()=>[];\nconst saveLeads=()=>{};
+const saveLeads=()=>{};
 function applyLanguage(){document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";document.body.classList.toggle("rtl",lang==="ar");document.querySelectorAll("[data-i18n]").forEach(el=>{const v=t(el.dataset.i18n);if(v)el.innerHTML=v});$("languageToggle").textContent=lang==="en"?"العربية":"English";$("chatInput").placeholder=t("sendPlaceholder");$("leadSearch").placeholder=t("searchPlaceholder");renderDashboard();}
 function addMessage(text,who="bot"){const el=document.createElement("div");el.className="message "+who;el.textContent=text;$("chatMessages").appendChild(el);$("chatMessages").scrollTop=$("chatMessages").scrollHeight;}
 function progress(){const pct=Math.min(100,Math.round((step/steps.length)*100));$("progressBar").style.width=pct+"%";$("stepCount").textContent=String(Math.min(step+1,steps.length)).padStart(2,"0")+" / "+String(steps.length).padStart(2,"0");}
