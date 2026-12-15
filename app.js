@@ -5,7 +5,7 @@ const translations = {
 const steps=["purpose","type","area","budget","bedrooms","timeline","name","contact","contactTime"];
 const questionKeys={purpose:"purposePrompt",type:"typePrompt",area:"areaPrompt",budget:"budgetPrompt",bedrooms:"bedroomsPrompt",timeline:"timelinePrompt",name:"namePrompt",contact:"contactPrompt",contactTime:"contactTimePrompt"};
 const choices={purpose:["buy","rent","invest","manage","value"],type:["apartment","villa","townhouse","office","land","other"],bedrooms:["studio","one","two","three","four","flexible"],timeline:["now","oneToThree","threeToSix","sixPlus","exploring"],contactTime:["morning","afternoon","evening","anytime"]};
-let lang="en",step=0,answers={},finished=false;
+let lang="en",step=0,answers={},finished=false,pendingSubmissionId=null;
 const $=id=>document.getElementById(id);
 const t=key=>(translations[lang]&&translations[lang][key])||translations.en[key]||key;
 const SUPABASE_URL="https://msvuubkbexgoylzzwnhj.supabase.co";
@@ -18,19 +18,19 @@ function addMessage(text,who="bot"){const el=document.createElement("div");el.cl
 function progress(){const pct=Math.min(100,Math.round((step/steps.length)*100));$("progressBar").style.width=pct+"%";$("stepCount").textContent=String(Math.min(step+1,steps.length)).padStart(2,"0")+" / "+String(steps.length).padStart(2,"0");}
 function renderOptions(){const wrap=$("chatOptions");wrap.innerHTML="";if(finished)return;const key=steps[step];let list=choices[key]||[];if(key==="contact")list=["skip"];list.forEach(value=>{const b=document.createElement("button");b.type="button";b.className="option-button";b.textContent=t(value);b.addEventListener("click",()=>handleAnswer(value==="skip"?"":t(value),value));wrap.appendChild(b)});}
 function ask(){if(finished)return;const key=steps[step];addMessage(t(questionKeys[key]));progress();renderOptions();$("chatInput").focus();}
-function start(){step=0;answers={};finished=false;$("chatMessages").innerHTML="";addMessage(lang==="ar"?"مرحباً بك. يسعدني مساعدتك في تنظيم متطلباتك العقارية في دبي.":"Welcome. I’ll help organise your property requirements in Dubai.");ask();}
+function start(){step=0;answers={};finished=false;pendingSubmissionId=null;$("chatMessages").innerHTML="";addMessage(lang==="ar"?"مرحباً بك. يسعدني مساعدتك في تنظيم متطلباتك العقارية في دبي.":"Welcome. I’ll help organise your property requirements in Dubai.");ask();}
 function handleAnswer(raw,choice){if(finished)return;const key=steps[step];const value=(choice&&choice!=="skip")?t(choice):raw.trim();if(!value&&key!=="contact"&&key!=="contactTime"){addMessage(t("required"));return}answers[key]=value||"—";if(key==="budget"&&value&&!/\d/.test(value)){addMessage(lang==="ar"?"يرجى كتابة الميزانية بالأرقام، مثلاً 1500000.":"Please enter a numeric budget, for example 1500000.");return}if(key==="area"&&value.length<2){addMessage(t("required"));return}if(key==="contact"&&value&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)&&!/[+\d][\d\s()-]{5,}/.test(value)){addMessage(lang==="ar"?"أدخل رقم هاتف أو بريد إلكتروني صحيحاً، أو اضغط تخطي.":"Enter a valid phone number or email, or choose Skip.");return}addMessage(value||t("skip"),"user");step++;if(step>=steps.length){complete();return}ask();}
 async function complete(){
  const lead={...answers,language:lang};
  progress();$("chatOptions").innerHTML="";$("chatInput").disabled=true;
  addMessage(lang==="ar"?"جارٍ حفظ طلبك بشكل آمن…":"Saving your brief securely…");
- const submissionId=crypto.randomUUID();
+ pendingSubmissionId=pendingSubmissionId||crypto.randomUUID();\n const submissionId=pendingSubmissionId;
  const payload={submission_id:submissionId,name:lead.name,purpose:lead.purpose,property_type:lead.type,area:lead.area,budget:lead.budget,bedrooms:lead.bedrooms,timeline:lead.timeline,contact:lead.contact==="—"?"":lead.contact,contact_time:lead.contactTime==="—"?"":lead.contactTime,language:lang,website:$("website").value};
  try{
   const response=await fetch(SUBMIT_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify(payload)});
   const result=await response.json().catch(()=>({}));
   if(!response.ok||!result.ok)throw new Error(result.error||"save_failed");
-  finished=true;addMessage(t("done"));
+  finished=true;pendingSubmissionId=null;addMessage(t("done"));
   const summary=document.createElement("div");summary.className="message bot";
   summary.textContent=[t("purpose")+": "+(lead.purpose||""),t("type")+": "+(lead.type||""),t("area")+": "+(lead.area||""),t("budget")+": "+(lead.budget||""),t("name")+": "+(lead.name||"")].join("\n");
   $("chatMessages").appendChild(summary);
