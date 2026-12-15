@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#111820">
+  <meta name="description" content="JOPAN Property Concierge — an independent bilingual real estate concierge demo inspired by Harbor Real Estate's public brand identity.">
+  <title>Property Concierge | JOPAN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Tajawal:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="JOPAN Property Concierge home">
+      <span class="brand-mark"><b>HRE</b></span>
+      <span class="brand-name"><strong>HARBOR</strong><small>REAL ESTATE</small></span>
+      <span class="brand-divider"></span><span class="powered">CONCIERGE <i>by JOPAN</i></span>
+    </a>
+    <nav class="nav-actions">
+      <a href="#experience" data-i18n="navExperience">Experience</a>
+      <a href="#discover" data-i18n="navDiscover">Discover</a>
+      <button class="language-button" id="languageToggle" type="button">العربية</button>
+      <button class="outline-button" id="dashboardOpen" type="button"><span class="dot"></span><span data-i18n="dashboard">Demo dashboard</span></button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="experience">
+      <div class="hero-copy">
+        <div class="eyebrow"><span></span><span data-i18n="eyebrow">DUBAI REAL ESTATE · PERSONAL CONCIERGE</span></div>
+        <h1 data-i18n="heroTitle">A smarter way<br>to find your <em>place.</em></h1>
+        <p class="hero-description" data-i18n="heroDesc">Thoughtful guidance for your next move in Dubai. Tell us what matters, and let’s shape your property brief together.</p>
+        <div class="hero-meta">
+          <div class="meta-item"><strong>01</strong><span data-i18n="metaOne">Tell us your plans</span></div>
+          <div class="meta-line"></div>
+          <div class="meta-item"><strong>02</strong><span data-i18n="metaTwo">Define your criteria</span></div>
+          <div class="meta-line"></div>
+          <div class="meta-item"><strong>03</strong><span data-i18n="metaThree">Prepare your next step</span></div>
+        </div>
+        <a class="text-link" href="#concierge"><span data-i18n="startBrief">Start your property brief</span><b>↗</b></a>
+      </div>
+      <div class="hero-art" aria-label="Dubai skyline at dusk">
+        <div class="art-image"></div><div class="art-shade"></div>
+        <div class="art-caption"><span class="caption-line"></span><span data-i18n="artCaption">DUBAI · A CITY OF POSSIBILITIES</span></div>
+        <div class="art-stat"><strong>01<span>/</span>03</strong><small data-i18n="artStat">YOUR PROPERTY JOURNEY</small></div>
+        <div class="vertical-word">HARBOR&nbsp; / &nbsp;DUBAI</div>
+      </div>
+    </section>
+
+    <section class="trust-strip">
+      <div><span class="strip-symbol">✳</span><span data-i18n="stripOne">FACT-LED PROPERTY DISCOVERY</span></div>
+      <div><span class="strip-symbol">⌖</span><span data-i18n="stripTwo">DUBAI COMMUNITIES</span></div>
+      <div><span class="strip-symbol">◷</span><span data-i18n="stripThree">A BRIEF BUILT AROUND YOU</span></div>
+    </section>
+
+    <section class="concierge-section" id="concierge">
+      <div class="section-intro">
+        <div class="eyebrow dark"><span></span><span data-i18n="conciergeEyebrow">YOUR PERSONAL PROPERTY BRIEF</span></div>
+        <h2 data-i18n="conciergeTitle">Every great move<br>starts with <em>a conversation.</em></h2>
+        <p data-i18n="conciergeDesc">Share a few details and we’ll organise your requirements into a clear brief. One question at a time, at your pace.</p>
+        <div class="privacy-note"><span>◇</span><span data-i18n="privacy">Demo mode · Your entries stay in this browser only.</span></div>
+      </div>
+      <div class="chat-shell">
+        <div class="chat-top">
+          <div class="assistant-avatar">H<span>✳</span></div><div class="assistant-info"><strong data-i18n="assistantName">Property Concierge</strong><small><i></i><span data-i18n="assistantStatus">Here to help you plan your next move</span></small></div>
+          <button class="reset-chat" id="resetChat" type="button" aria-label="Restart conversation">↻</button>
+        </div>
+        <div class="progress-track"><span id="progressBar"></span></div>
+        <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
+        <div class="chat-options" id="chatOptions"></div>
+        <form class="chat-input-row" id="chatForm">
+          <input id="chatInput" type="text" autocomplete="off" placeholder="Type your answer…" aria-label="Your answer">
+          <button type="submit" aria-label="Send message">↗</button>
+        </form>
+        <div class="chat-foot"><span data-i18n="stepLabel">PROPERTY BRIEF</span><span id="stepCount">01 / 08</span></div>
+      </div>
+    </section>
+
+    <section class="discover-section" id="discover">
+      <div class="discover-heading"><div><div class="eyebrow dark"><span></span><span data-i18n="discoverEyebrow">A FIRST LOOK</span></div><h2 data-i18n="discoverTitle">Explore selected <em>Dubai addresses.</em></h2></div><p data-i18n="discoverDesc">A small selection of publicly featured developments. Details are illustrative and must be reconfirmed.</p></div>
+      <div class="property-grid">
+        <article class="property-card property-feature">
+          <div class="property-photo photo-one"><span class="property-tag" data-i18n="tagOffplan">OFF-PLAN</span><span class="photo-index">01 — 03</span></div>
+          <div class="property-content"><div class="property-location">JUMEIRAH GARDEN CITY</div><h3>161 Jumeirah Lane</h3><p data-i18n="propertyOne">Studios, 1 & 2-bedroom apartments</p><div class="property-bottom"><strong>From AED 1,491,000*</strong><span data-i18n="handover">Handover Q4 2026</span></div></div>
+        </article>
+        <article class="property-card">
+          <div class="property-photo photo-two"><span class="property-tag" data-i18n="tagReady">READY</span></div>
+          <div class="property-content"><div class="property-location">BARSHA HEIGHTS</div><h3>National Bonds Plaza</h3><p data-i18n="propertyTwo">Ready 1 & 2-bedroom freehold apartments</p><div class="property-bottom"><strong data-i18n="priceOnRequest">Price on request</strong><span data-i18n="completed">Completed</span></div></div>
+        </article>
+        <article class="property-card">
+          <div class="property-photo photo-three"><span class="property-tag" data-i18n="tagReady">READY</span></div>
+          <div class="property-content"><div class="property-location">DISCOVERY GARDENS</div><h3>Buildings 223 & 225</h3><p data-i18n="propertyThree">Low-rise 1-bedroom apartments</p><div class="property-bottom"><strong data-i18n="priceOnRequest">Price on request</strong><span data-i18n="availableNow">Ready now</span></div></div>
+        </article>
+      </div>
+      <p class="data-disclaimer" data-i18n="dataDisclaimer">* Public website sample only. Prices, availability, specifications and handover dates can change. Verify directly with a licensed real estate professional before making any decision.</p>
+    </section>
+  </main>
+
+  <footer class="footer"><div class="footer-brand"><span class="brand-mark"><b>HRE</b></span><span class="brand-name"><strong>HARBOR</strong><small>REAL ESTATE</small></span></div><div class="footer-copy"><span>INDEPENDENT CONCEPT EXPERIENCE</span><span>DESIGNED BY JOPAN LABS</span></div><a href="https://harbordubai.com/" target="_blank" rel="noopener">harbordubai.com ↗</a></footer>
+  <div class="legal-note">Independent demo by JOPAN — not affiliated with or endorsed by Harbor Real Estate. This demo does not send enquiries to Harbor or provide live property availability.</div>
+
+  <aside class="dashboard" id="dashboard" aria-hidden="true">
+    <div class="dashboard-backdrop" id="dashboardBackdrop"></div>
+    <div class="dashboard-panel">
+      <div class="dashboard-header"><div><div class="eyebrow dark"><span></span>JOPAN · LOCAL DEMO</div><h2 data-i18n="dashTitle">Concierge overview</h2></div><button id="dashboardClose" class="close-button" aria-label="Close dashboard">×</button></div>
+      <div class="dashboard-stats"><div><small data-i18n="totalBriefs">TOTAL BRIEFS</small><strong id="totalLeads">0</strong></div><div><small data-i18n="buyingIntent">BUYING INTENT</small><strong id="buyLeads">0</strong></div><div><small data-i18n="rentalIntent">RENTAL INTENT</small><strong id="rentLeads">0</strong></div></div>
+      <div class="dashboard-tools"><input id="leadSearch" type="search" placeholder="Search briefs…"><button id="exportLeads" class="solid-button" data-i18n="exportCsv">Export CSV</button></div>
+      <div class="lead-list" id="leadList"></div>
+      <div class="dashboard-warning" data-i18n="dashWarning">Local browser demo only. Briefs are not transmitted to Harbor Real Estate or any external service.</div>
+      <button class="clear-button" id="clearLeads" data-i18n="clearData">Clear local demo data</button>
+    </div>
+  </aside>
+  <script src="app.js"></script>
+</body></html>
