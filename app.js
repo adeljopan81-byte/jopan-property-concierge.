@@ -5,7 +5,7 @@ const translations = {
 const steps=["purpose","type","area","budget","bedrooms","timeline","name","contact","contactTime"];
 const questionKeys={purpose:"purposePrompt",type:"typePrompt",area:"areaPrompt",budget:"budgetPrompt",bedrooms:"bedroomsPrompt",timeline:"timelinePrompt",name:"namePrompt",contact:"contactPrompt",contactTime:"contactTimePrompt"};
 const choices={purpose:["buy","rent","invest","manage","value"],type:["apartment","villa","townhouse","office","land","other"],bedrooms:["studio","one","two","three","four","flexible"],timeline:["now","oneToThree","threeToSix","sixPlus","exploring"],contactTime:["morning","afternoon","evening","anytime"]};
-let lang="en",step=0,answers={},finished=false,pendingSubmissionId=null;
+let lang="ar",step=0,answers={},finished=false,pendingSubmissionId=null;
 const $=id=>document.getElementById(id);
 const t=key=>(translations[lang]&&translations[lang][key])||translations.en[key]||key;
 const SUPABASE_URL="https://msvuubkbexgoylzzwnhj.supabase.co";
