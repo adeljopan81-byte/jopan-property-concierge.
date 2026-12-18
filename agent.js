@@ -80,7 +80,7 @@
       const response = await fetch("/api/agent", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ language: lang, messages: history, contact })
+        body: JSON.stringify({ language: lang, messages: history, contact, website: $("website").value })
       });
       const result = await response.json().catch(() => ({}));
       thinking.remove();
