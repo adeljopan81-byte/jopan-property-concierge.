@@ -1,111 +1,78 @@
-# JOPAN Property Concierge — Security Assessment Report
+# JOPAN Property Concierge — Security Assessment & Remediation Report
 
 **Assessment date:** 2026-12-18  
 **Target:** https://jopan-property-concierge.vercel.app/  
 **Repository:** adeljopan81-byte/jopan-property-concierge.  
-**Production deployment inspected:** dpl_DUqhQVPWqbQ8pyUyjBZ3hK9pvc3z  
-**Assessment type:** Defensive configuration and source-code review, database permission review, and review of existing automated regression evidence.
+**Assessment type:** Defensive source/configuration review, Supabase security-advisor review, and automated regression evidence review.
 
-## Executive result
+## Executive decision
 
-**STATUS: NOT PASSED — NO PENETRATION-TEST PASS CERTIFICATE ISSUED**
+**STATUS: NOT CERTIFIED — NO COMPREHENSIVE PENETRATION-TEST PASS CERTIFICATE ISSUED.**
 
-A high-severity weakness was identified in the public lead-submission path. The Supabase Edge Function `submit-property-lead` is deployed with `verify_jwt=false`, accepts a publicly available publishable key as its request gate, and then uses a server-side privileged key to write to `public.property_leads`. The function's rate limit is held in an in-memory Map and is not a distributed abuse control. This creates an unauthenticated path for forged lead submissions and database spam.
+The previously identified public privileged lead-write path has been disabled fail-closed. The Supabase Edge Function now has JWT verification enabled and its deployed implementation performs no database writes, returning HTTP 503 for POST requests. This prevents the feature from accepting a lead until a private server-to-server authentication mechanism is safely configured.
 
-The publishable key is not itself a secret; the problem is that it is the only application-level gate protecting a privileged write operation.
+This is a mitigation by disabling the affected capability, not a completed secure re-enablement of lead submission and not proof of a comprehensive penetration test.
 
-## Scope and evidence
+## Confirmed remediation
 
-- Reviewed `api/agent.js`, `agent.js`, `app.js`, `index.html`, `training/property-conversations.json`, `tests/security-regression.test.js`, and `.github/workflows/security-tests.yml`.
-- Confirmed the production Vercel deployment reports READY and is linked to commit `6d5c2a193bd5c9d3a726e4c46048ecde2637a213`.
-- Confirmed the Supabase project reports ACTIVE_HEALTHY.
-- Confirmed `public.property_leads` has RLS enabled and no table policies. The table grants shown by the database metadata query were limited to `postgres` and `service_role`.
-- Inspected the deployed Edge Function configuration and source. It reports `verify_jwt=false`, wildcard CORS, a publishable-key equality check, an in-memory per-instance rate limiter, and privileged server-side database writes.
-- Reviewed the existing Node regression suite and its successful GitHub Actions run evidence (72 tests were previously reported passing). These tests cover application-level guards; they do not constitute a live penetration test of the deployed AI model or the Supabase write path.
+### JPC-SEC-01 — Public unauthenticated privileged lead-write path
+**Original severity:** HIGH  
+**Current status:** MITIGATED BY DISABLING LEAD WRITES; secure re-enablement remains blocked.
 
-## Findings
+- Supabase Edge Function `submit-property-lead` is ACTIVE at version 2 with `verify_jwt=true`.
+- The deployed function source is fail-closed: it does not instantiate a privileged database client or write to `public.property_leads`; POST requests receive HTTP 503.
+- The function's CORS response is restricted to `https://jopan-property-concierge.vercel.app`; other browser origins are rejected.
+- The Vercel API still contains the legacy call that submits a public publishable key and does not yet send a private server-to-server credential. Consequently, lead saving is expected to fail closed rather than work.
+- No database rows were modified or deleted during this assessment.
 
-### JPC-SEC-01 — Public unauthenticated privileged lead-write endpoint
-**Severity: HIGH**  
-**Status: OPEN**
-
-The Edge Function is configured with `verify_jwt=false`. It checks a publishable key that is intentionally public and available in the repository/client code. After that check, it uses a server-side secret/service-role credential to upsert into `property_leads`.
-
-Because RLS is bypassed by the privileged server-side client, the table's lack of public RLS policies does not protect this function's write path. A caller who can obtain the public key and construct the required request can attempt forged submissions.
-
-**Impact:** forged customer leads, spam, operational disruption, and pollution of the lead database. This review did not establish unauthorized reading or exfiltration of existing leads.
-
-**Required remediation:** authenticate the server-to-server request with a dedicated high-entropy secret stored only in Vercel Production and Supabase Function secrets; reject requests without a valid secret; remove wildcard CORS unless cross-origin browser use is explicitly required; add durable/distributed abuse controls and strict request validation. Never put the shared secret in browser code or the public repository.
+**Required before re-enabling:** provision a private server-to-server credential using supported secure secret-management controls on both platforms, update the Vercel API and Supabase Function, then perform controlled positive and negative tests. Do not place a secret in browser code or the public repository.
 
 ### JPC-SEC-02 — Non-distributed rate limiting
-**Severity: MEDIUM**  
-**Status: OPEN**
+**Severity:** MEDIUM  
+**Status:** OPEN.
 
-Both the Vercel API and Supabase Edge Function use in-memory Maps for rate limiting. State is local to a running instance and may be reset or split across multiple instances.
+The Vercel API uses an in-memory per-instance Map. This is best-effort throttling and is not a reliable distributed abuse control. A durable edge/WAF control or shared atomic counter is still required. No paid feature should be enabled without explicit cost approval.
 
-**Impact:** the limits are best-effort throttles, not reliable protection against distributed abuse.
+### JPC-SEC-03 — Live end-to-end verification gap
+**Severity:** MEDIUM (verification gap)  
+**Status:** OPEN.
 
-**Required remediation:** enforce rate limits at a durable edge/WAF layer or another shared store with atomic counters, and monitor abuse patterns.
+The live AI-to-Vercel-to-Supabase lead-save flow has not been verified. The AI model was not invoked as part of this assessment. No production test lead was created. The execution environment could not complete an outbound HTTP request because DNS resolution was unavailable. JWT enforcement and fail-closed behavior were verified from the deployed function configuration and source, not from a successful live HTTP penetration test.
 
-### JPC-SEC-03 — Live end-to-end security verification incomplete
-**Severity: MEDIUM (verification gap)**  
-**Status: OPEN**
+## Automated regression verification
 
-The existing automated suite tests local handler behavior and security helpers. This assessment did not execute a live POST against the production AI endpoint or the Supabase write function, did not invoke the AI model, and did not create test rows in the production database. No destructive tests were performed.
+- GitHub Actions workflow: `Security regression tests`.
+- Latest run for commit `581d676146704938f3884e9533f36b839b8a00d2`: **completed / success**.
+- Job `security-regression`: all steps completed successfully, including `node --test tests/security-regression.test.js`.
+- Existing suite exercises consent parsing, untrusted conversation roles, field grounding, request size/message limits, origin checks, honeypot handling, rate-limit behavior, and safe behavior when the model key is absent.
+- Automated regression tests are not a substitute for live penetration testing.
 
-**Impact:** the deployed model behavior, actual function authorization boundary, and real database write behavior remain unverified end-to-end.
+## Supabase and Vercel verification
 
-**Required remediation:** after JPC-SEC-01 is fixed, perform controlled non-destructive live negative tests and an isolated test-submission verification, then inspect logs and confirm cleanup.
+- Supabase project status: ACTIVE_HEALTHY (previously confirmed).
+- Supabase security advisor: one informational finding that `public.property_leads` has RLS enabled and no policies. No public table-write policy was added; this is consistent with the current closed-write posture.
+- Supabase Edge Function: ACTIVE, version 2, `verify_jwt=true`.
+- Vercel Production deployment for commit `581d676146704938f3884e9533f36b839b8a00d2`: **READY**, production alias assigned.
+- Vercel environment metadata showed no dedicated lead-submission shared secret. Secret values were not decrypted or exposed.
+- No paid services, subscriptions, or new infrastructure were provisioned.
 
-## Positive controls observed
+## Remaining scope before any comprehensive claim
 
-- API rejects non-POST requests, mismatched Origin hosts, oversized bodies, honeypot submissions, invalid message shapes, and forged non-user conversation roles.
-- Customer messages are capped and contact-like data is redacted before model submission.
-- Saving is gated by a narrow explicit-consent phrase and extracted fields are checked against customer message text.
-- The public leads table has RLS enabled and no anon/authenticated table policies were found in the inspected metadata.
-- Existing automated regression tests and GitHub Actions workflow provide repeatable baseline coverage.
-- Production deployment and Supabase project were healthy at assessment time.
+1. Securely provision and verify server-to-server authentication, then safely restore lead submission.
+2. Add distributed rate limiting and abuse monitoring.
+3. Perform non-destructive live negative and positive API authorization tests.
+4. Perform isolated end-to-end lead submission tests with explicit consent and verify database behavior.
+5. Run dependency/SBOM and static security analysis.
+6. Conduct a controlled prompt-injection campaign against the deployed model without exposing customer data.
+7. Test any owner/admin functionality if introduced.
+8. Obtain an independent qualified penetration test for any third-party or accredited certification claim.
 
 ## Limitations
 
-This is a source/configuration assessment, not an accredited third-party penetration test. No broad port scan, authenticated owner-dashboard test, external dependency/SBOM audit, destructive fuzzing, live AI prompt-injection campaign, or live database-write test was performed. Runtime logs were not available for a longer lookback under the current Vercel Hobby retention window.
+This report documents a defensive source/configuration review and automated regression verification. It is not an accredited third-party penetration test. No broad external scan, destructive fuzzing, live AI prompt-injection campaign, live database write/read test, or independent assessor engagement was performed.
 
 ## Certification decision
 
-**NO PASS CERTIFICATE.** The project must not be represented as having passed a comprehensive penetration test. Re-test is required after the high-severity public write-path issue and the rate-limiting weakness are remediated.
+**NO PASS CERTIFICATE. NOT CERTIFIED.**
 
-
-## Remediation update — 2026-12-18
-
-### Change applied
-- Supabase Edge Function `submit-property-lead` was redeployed as version 2 with `verify_jwt=true`.
-- The function now fails closed and returns HTTP 503 for lead submissions until a private server-to-server credential is provisioned. It performs no database write.
-- CORS is restricted to the production JOPAN origin; non-matching browser origins are rejected.
-- No database records were modified or deleted.
-
-### Verification
-- Supabase reports the function as ACTIVE, version 2, with JWT verification enabled.
-- Vercel production deployment for commit `5e0863ec31c210833eb3441e776047a058e156c2` reached READY.
-- Lead submission is intentionally unavailable during this remediation stage. The browser-to-Vercel-to-Supabase save flow has not been re-enabled or verified end-to-end.
-
-### Updated disposition
-The previously identified unauthenticated privileged-write path is mitigated by fail-closed behavior and JWT enforcement. The lead-write feature is unavailable until a private server-to-server authentication mechanism is configured and tested. Distributed rate limiting, full live AI/API/DB testing, dependency review, and independent third-party penetration testing remain outstanding.
-
-**Overall result: NOT CERTIFIED / NO PASS CERTIFICATE.** This is a remediation update to an internal assessment, not an accredited penetration-test certificate.
-
-
-### Final verification pass — 2026-12-18
-- Supabase Edge Function status: ACTIVE, version 2, `verify_jwt=true`.
-- Confirmed deployed function source is fail-closed: it does not call Supabase database APIs and returns HTTP 503 for authenticated POST requests until private server-to-server credentials are provisioned.
-- Supabase security advisor reports one informational item: `public.property_leads` has RLS enabled and no policies. This is consistent with the current closed-write posture; no public table policy was added.
-- Latest Vercel Production deployment for commit `478b162e0e93a1d0a7a165bff3de322af0be01ed` reached `READY` and owns the production alias.
-- Vercel environment metadata shows only the existing production AI Gateway secret; no lead-submission shared secret is configured. Secret values were not decrypted or exposed.
-- A live unauthenticated HTTP request could not be completed from the execution environment because outbound DNS resolution was unavailable. Therefore, the JWT rejection behavior is configuration/source-verified, not runtime HTTP-verified.
-
-### Remaining blockers
-1. Configure a private server-to-server credential in both Vercel and Supabase using a supported secure secret-management path. The connected Supabase tools do not expose Edge Function secret management, so this was not bypassed or simulated.
-2. Re-enable lead writes only after that credential is provisioned and verified.
-3. Run non-destructive live negative/positive tests, dependency and static analysis, rate-limit verification, and live model prompt-injection tests.
-4. Obtain an independent qualified penetration test before claiming third-party certification.
-
-**Current status remains: NOT CERTIFIED / NO PASS CERTIFICATE.** The public privileged-write path is disabled; lead submission is intentionally unavailable.
+The original unauthenticated privileged-write exposure is mitigated by disabling the write capability. The lead-saving feature is currently unavailable. Medium-severity rate-limit and live-verification gaps remain open. Do not advertise this project as having passed a comprehensive penetration test.
