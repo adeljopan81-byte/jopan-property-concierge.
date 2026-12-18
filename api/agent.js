@@ -37,6 +37,14 @@ function isGrounded(value, conversation) {
   const candidate = normalizeForMatch(value);
   return !!candidate && normalizeForMatch(conversation).includes(candidate);
 }
+function sanitizeMessages(incoming) {
+  if (!Array.isArray(incoming) || incoming.length > 60) return null;
+  return incoming
+    .filter(m => m && m.role === "user" && typeof m.content === "string")
+    .slice(-MAX_MESSAGES)
+    .map(m => ({ role: "user", content: redact(m.content).slice(0, MAX_MESSAGE_CHARS) }))
+    .filter(m => m.content.trim());
+}
 const tools = [{
   type: "function",
   function: {
@@ -125,13 +133,8 @@ module.exports = async function handler(req, res) {
   const language = body.language === "en" ? "en" : "ar";
   const contact = safeContact(body.contact);
   if (body.messages !== undefined && !Array.isArray(body.messages)) return json(res, 400, { error: "invalid_messages" });
-  const incoming = Array.isArray(body.messages) ? body.messages : [];
-  if (incoming.length > 60) return json(res, 400, { error: "too_many_messages" });
-  const messages = incoming
-    .filter(m => m && m.role === "user" && typeof m.content === "string")
-    .slice(-MAX_MESSAGES)
-    .map(m => ({ role: "user", content: redact(m.content).slice(0, MAX_MESSAGE_CHARS) }))
-    .filter(m => m.content.trim());
+  const messages = sanitizeMessages(Array.isArray(body.messages) ? body.messages : []);
+  if (!messages) return json(res, 400, { error: "too_many_messages" });
   if (!messages.length) return json(res, 400, { error: "message_required" });
 
   const system = language === "ar"
@@ -196,4 +199,4 @@ module.exports = async function handler(req, res) {
   }
 };
 
-module.exports._security = { isExplicitConsent, isGrounded, isRateLimited, normalizeForMatch, MAX_BODY_BYTES, MAX_MESSAGES, MAX_MESSAGE_CHARS };
+module.exports._security = { isExplicitConsent, isGrounded, isRateLimited, normalizeForMatch, sanitizeMessages, MAX_BODY_BYTES, MAX_MESSAGES, MAX_MESSAGE_CHARS };
