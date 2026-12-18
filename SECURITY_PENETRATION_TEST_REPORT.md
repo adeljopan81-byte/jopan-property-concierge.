@@ -73,3 +73,22 @@ This is a source/configuration assessment, not an accredited third-party penetra
 ## Certification decision
 
 **NO PASS CERTIFICATE.** The project must not be represented as having passed a comprehensive penetration test. Re-test is required after the high-severity public write-path issue and the rate-limiting weakness are remediated.
+
+
+## Remediation update — 2026-12-18
+
+### Change applied
+- Supabase Edge Function `submit-property-lead` was redeployed as version 2 with `verify_jwt=true`.
+- The function now fails closed and returns HTTP 503 for lead submissions until a private server-to-server credential is provisioned. It performs no database write.
+- CORS is restricted to the production JOPAN origin; non-matching browser origins are rejected.
+- No database records were modified or deleted.
+
+### Verification
+- Supabase reports the function as ACTIVE, version 2, with JWT verification enabled.
+- Vercel production deployment for commit `5e0863ec31c210833eb3441e776047a058e156c2` reached READY.
+- Lead submission is intentionally unavailable during this remediation stage. The browser-to-Vercel-to-Supabase save flow has not been re-enabled or verified end-to-end.
+
+### Updated disposition
+The previously identified unauthenticated privileged-write path is mitigated by fail-closed behavior and JWT enforcement. The lead-write feature is unavailable until a private server-to-server authentication mechanism is configured and tested. Distributed rate limiting, full live AI/API/DB testing, dependency review, and independent third-party penetration testing remain outstanding.
+
+**Overall result: NOT CERTIFIED / NO PASS CERTIFICATE.** This is a remediation update to an internal assessment, not an accredited penetration-test certificate.
