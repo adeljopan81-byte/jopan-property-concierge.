@@ -92,3 +92,20 @@ This is a source/configuration assessment, not an accredited third-party penetra
 The previously identified unauthenticated privileged-write path is mitigated by fail-closed behavior and JWT enforcement. The lead-write feature is unavailable until a private server-to-server authentication mechanism is configured and tested. Distributed rate limiting, full live AI/API/DB testing, dependency review, and independent third-party penetration testing remain outstanding.
 
 **Overall result: NOT CERTIFIED / NO PASS CERTIFICATE.** This is a remediation update to an internal assessment, not an accredited penetration-test certificate.
+
+
+### Final verification pass — 2026-12-18
+- Supabase Edge Function status: ACTIVE, version 2, `verify_jwt=true`.
+- Confirmed deployed function source is fail-closed: it does not call Supabase database APIs and returns HTTP 503 for authenticated POST requests until private server-to-server credentials are provisioned.
+- Supabase security advisor reports one informational item: `public.property_leads` has RLS enabled and no policies. This is consistent with the current closed-write posture; no public table policy was added.
+- Latest Vercel Production deployment for commit `478b162e0e93a1d0a7a165bff3de322af0be01ed` reached `READY` and owns the production alias.
+- Vercel environment metadata shows only the existing production AI Gateway secret; no lead-submission shared secret is configured. Secret values were not decrypted or exposed.
+- A live unauthenticated HTTP request could not be completed from the execution environment because outbound DNS resolution was unavailable. Therefore, the JWT rejection behavior is configuration/source-verified, not runtime HTTP-verified.
+
+### Remaining blockers
+1. Configure a private server-to-server credential in both Vercel and Supabase using a supported secure secret-management path. The connected Supabase tools do not expose Edge Function secret management, so this was not bypassed or simulated.
+2. Re-enable lead writes only after that credential is provisioned and verified.
+3. Run non-destructive live negative/positive tests, dependency and static analysis, rate-limit verification, and live model prompt-injection tests.
+4. Obtain an independent qualified penetration test before claiming third-party certification.
+
+**Current status remains: NOT CERTIFIED / NO PASS CERTIFICATE.** The public privileged-write path is disabled; lead submission is intentionally unavailable.
