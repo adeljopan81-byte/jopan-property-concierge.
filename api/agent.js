@@ -6,6 +6,19 @@ const GATEWAY_URL = "https://ai-gateway.vercel.sh/v1/chat/completions";
 const SUPABASE_URL = "https://msvuubkbexgoylzzwnhj.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_s_kAMxZO7HJkPtEvGFZzdQ_gKbvEBkJ";
 const SUBMIT_URL = SUPABASE_URL + "/functions/v1/submit-property-lead";
+const recentRequests = new Map();
+function isRateLimited(ip) {
+  const now = Date.now();
+  const windowMs = 10 * 60 * 1000;
+  const previous = (recentRequests.get(ip) || []).filter(ts => now - ts < windowMs);
+  if (previous.length >= 12) { recentRequests.set(ip, previous); return true; }
+  previous.push(now);
+  recentRequests.set(ip, previous);
+  if (recentRequests.size > 5000) {
+    for (const [key, values] of recentRequests) if (!values.length || now - values[values.length - 1] > windowMs) recentRequests.delete(key);
+  }
+  return false;
+}
 
 const tools = [{
   type: "function",
