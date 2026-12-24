@@ -64,7 +64,10 @@ module.exports = async function handler(req, res) {
     .map(m => ({ role: m.role, content: redact(m.content).trim() }))
     .filter(m => m.content);
   if (!messages.length) return json(res, 400, { error: "message_required" });
-  if (!process.env.VERCEL_OIDC_TOKEN) return json(res, 503, { error: "vercel_ai_auth_unavailable" });
+  // Vercel Functions receive the deployment OIDC token in this request header at runtime.
+  // Keep the environment-variable fallback for local development only.
+  const oidcToken = req.headers["x-vercel-oidc-token"] || process.env.VERCEL_OIDC_TOKEN;
+  if (!oidcToken || typeof oidcToken !== "string") return json(res, 503, { error: "vercel_ai_auth_unavailable" });
 
   const language = body.language === "en" ? "en" : "ar";
   const system = language === "en"
@@ -75,7 +78,7 @@ module.exports = async function handler(req, res) {
     const response = await fetch(GATEWAY_URL, {
       method: "POST",
       headers: {
-        "Authorization": "Bearer " + process.env.VERCEL_OIDC_TOKEN,
+        "Authorization": "Bearer " + oidcToken,
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
