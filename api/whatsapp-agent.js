@@ -64,9 +64,9 @@ module.exports = async function handler(req, res) {
     .map(m => ({ role: m.role, content: redact(m.content).trim() }))
     .filter(m => m.content);
   if (!messages.length) return json(res, 400, { error: "message_required" });
-  // Vercel Functions receive the deployment OIDC token in this request header at runtime.
-  // Keep the environment-variable fallback for local development only.
-  const oidcToken = req.headers["x-vercel-oidc-token"] || process.env.VERCEL_OIDC_TOKEN;
+  // Vercel injects the deployment OIDC token as a server-side environment variable.
+  // Never read it from client-controlled request headers.
+  const oidcToken = process.env.VERCEL_OIDC_TOKEN;
   if (!oidcToken || typeof oidcToken !== "string") return json(res, 503, { error: "vercel_ai_auth_unavailable" });
 
   const language = body.language === "en" ? "en" : "ar";
