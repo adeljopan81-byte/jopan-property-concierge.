@@ -64,10 +64,12 @@ module.exports = async function handler(req, res) {
     .map(m => ({ role: m.role, content: redact(m.content).trim() }))
     .filter(m => m.content);
   if (!messages.length) return json(res, 400, { error: "message_required" });
-  // Vercel injects the deployment OIDC token as a server-side environment variable.
-  // Never read it from client-controlled request headers.
-  const oidcToken = process.env.VERCEL_OIDC_TOKEN;
-  if (!oidcToken || typeof oidcToken !== "string") return json(res, 503, { error: "vercel_ai_auth_unavailable" });
+  // Prefer Vercel deployment OIDC; use the existing server-side AI Gateway key as fallback.
+  // Both credentials stay on the server and are never accepted from client-controlled headers.
+  const gatewayCredential = process.env.VERCEL_OIDC_TOKEN || process.env.AI_GATEWAY_API_KEY;
+  if (!gatewayCredential || typeof gatewayCredential !== "string") {
+    return json(res, 503, { error: "vercel_ai_auth_unavailable" });
+  }
 
   const language = body.language === "en" ? "en" : "ar";
   const system = language === "en"
@@ -78,7 +80,7 @@ module.exports = async function handler(req, res) {
     const response = await fetch(GATEWAY_URL, {
       method: "POST",
       headers: {
-        "Authorization": "Bearer " + oidcToken,
+        "Authorization": "Bearer " + gatewayCredential,
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
