@@ -66,7 +66,10 @@ module.exports = async function handler(req, res) {
   if (!messages.length) return json(res, 400, { error: "message_required" });
   // Prefer Vercel deployment OIDC; use the existing server-side AI Gateway key as fallback.
   // Both credentials stay on the server and are never accepted from client-controlled headers.
-  const gatewayCredential = process.env.VERCEL_OIDC_TOKEN || process.env.AI_GATEWAY_API_KEY;
+  // Vercel injects the deployment OIDC token into this request header.
+  // VERCEL_OIDC_TOKEN is not automatically populated in deployed Functions.
+  const oidcHeader = req.headers["x-vercel-oidc-token"];
+  const gatewayCredential = (Array.isArray(oidcHeader) ? oidcHeader[0] : oidcHeader) || process.env.AI_GATEWAY_API_KEY;
   if (!gatewayCredential || typeof gatewayCredential !== "string") {
     return json(res, 503, { error: "vercel_ai_auth_unavailable" });
   }
