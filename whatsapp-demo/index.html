@@ -86,7 +86,15 @@
       document.getElementById('count').textContent=String(count).padStart(2,'0');
     }catch(error){
       waiting.remove();
-      add(labels[lang].failed,'bot');
+      const messagesByError={
+        gemini_api_key_missing:lang==='ar'?'الربط لم يكتمل بعد: أضف GEMINI_API_KEY إلى متغيرات Vercel ثم أعد النشر.':'Setup incomplete: add GEMINI_API_KEY to Vercel environment variables and redeploy.',
+        gemini_access_denied_check_free_tier:lang==='ar'?'Google رفض الوصول إلى Gemini API لهذا المفتاح. تحقق من أهلية المشروع للاستخدام المجاني في Google AI Studio.':'Google denied Gemini API access for this key. Check the project free-tier eligibility in Google AI Studio.',
+        gemini_rate_limited:lang==='ar'?'وصلنا إلى حد الطلبات المجاني مؤقتاً. حاول لاحقاً.':'The free request limit was reached. Please try again later.',
+        gemini_request_or_model_error:lang==='ar'?'هناك خطأ في إعداد طلب Gemini أو اسم النموذج.':'Gemini rejected the request or model configuration.',
+        gemini_temporarily_unavailable:lang==='ar'?'خدمة Gemini غير متاحة مؤقتاً. حاول لاحقاً.':'Gemini is temporarily unavailable. Please try again later.',
+        gemini_network_error:lang==='ar'?'تعذر على الخادم الوصول إلى Google Gemini.':'The server could not reach Google Gemini.'
+      };
+      add(messagesByError[error&&error.message]||labels[lang].failed,'bot');
     }finally{
       setBusy(false);
       input.focus();
